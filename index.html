@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Routine Builder</title>
+
+    <!-- 1. Import Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- 2. Custom Styles based on the Design Brief -->
+    <style>
+        /* == DESIGN BRIEF VARIABLES == */
+        :root {
+            --primary-300: #F9C97A;
+            --primary-500: #F4A329;
+            --primary-700: #B45309; /* "Creamy brown" */
+            --secondary-300: #7EDAD6;
+            --secondary-500: #2BB6B4;
+            --secondary-700: #0F766E;
+            --accent-300: #F49DB8;
+            --accent-500: #E8467B;
+            --accent-700: #A61E4D;
+            --bg: #FFF7F2;
+            --surface: #FFFFFF;
+            --surface-alt: #F5F7FA;
+            --border: #E6E9EF;
+            --text: #1F2937;
+            --text-2: #4B5563;
+            --text-muted: #6B7280;
+            --text-inverse: #FFFFFF;
+            --success: #2F9E44;
+            --warning: #F59F00;
+            --error: #D92D20;
+            --info: #2563EB;
+            
+            --font-main: "Inter", "Nunito", system-ui, sans-serif;
+            --font-display: "Nunito", system-ui, sans-serif;
+            --radius-card: 16px;
+            --radius-pill: 9999px;
+            --shadow-card: 0 4px 14px rgba(17, 24, 39, 0.08);
+            --transition: 180ms ease;
+        }
+
+        /* == GLOBAL STYLES == */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html, body {
+            height: 100%;
+        }
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg);
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.6;
+            display: flex;
+            align-items: flex-start; /* Aligns to top */
+            justify-content: center;
+            min-height: 100%;
+            padding: 24px;
+        }
+        h1, h2, h3 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+        h1 { font-size: 32px; text-align: center; }
+        h2 { font-size: 24px; color: var(--text-2); }
+        h3 { font-size: 20px; }
+        p { margin-bottom: 16px; }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* == BUTTON STYLES == */
+        .btn {
+            font-family: var(--font-main);
+            width: 100%;
+            font-weight: 600;
+            font-size: 16px;
+            padding: 12px 16px;
+            border-radius: var(--radius-pill);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            outline: none;
+        }
+        .btn:disabled {
+            background-color: var(--border);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+        .btn:focus-visible {
+            outline: 2px solid var(--secondary-500);
+            outline-offset: 2px;
+        }
+        .btn-primary {
+            background-color: var(--primary-700);
+            color: var(--text-inverse);
+        }
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(95%);
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-700);
+            border: 2px solid var(--primary-300);
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background-color: rgba(249, 201, 122, 0.2); /* --primary-300/24% */
+        }
+        .btn-accent {
+            background-color: var(--accent-500);
+            color: var(--text-inverse);
+        }
+        .btn-accent:hover:not(:disabled) {
+            filter: brightness(95%);
+        }
+
+        /* == MAIN APP CONTAINER == */
+        .app-container {
+            width: 100%;
+            max-width: 900px; /* Wider for the new layout */
+            background-color: var(--surface);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-top: 2vh;
+        }
+        
+        /* == TAB NAVIGATION (NEW) == */
+        .app-nav {
+            display: flex;
+            background-color: var(--surface-alt);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-btn {
+            flex: 1;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background-color: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .nav-btn:hover {
+            color: var(--primary-700);
+        }
+        .nav-btn.active {
+            color: var(--secondary-700);
+            border-bottom-color: var(--secondary-500);
+        }
+
+        /* == SCREEN CONTAINERS == */
+        .screen {
+            padding: 24px;
+        }
+
+        /* == 1. SELECTION SCREEN (Persona Game) == */
+        .job-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+        }
+        .job-btn {
+            background-color: var(--secondary-500);
+            color: var(--text-inverse);
+            border-radius: var(--radius-card);
+            padding: 24px 16px;
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.3;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .job-btn:hover {
+            filter: brightness(95%);
+            box-shadow: var(--shadow-card);
+            transform: translateY(-2px);
+        }
+
+        /* == 2. GAME SCREEN (Persona Game) == */
+        .persona-header {
+            text-align: center;
+            padding: 16px;
+            background-color: var(--surface-alt);
+            border-radius: var(--radius-card);
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        .persona-header p {
+            font-size: 20px;
+            color: var(--text-2);
+            margin: 0;
+        }
+        .persona-header span {
+            font-weight: 700;
+            color: var(--secondary-700);
+        }
+
+        .game-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        @media (min-width: 768px) {
+            .game-content {
+                grid-template-columns: 1fr 1fr; /* Side-by-side on desktop */
+            }
+        }
+
+        .question-container {
+            padding: 24px;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+        }
+        #question-prompt {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-2);
+            margin-bottom: 16px;
+        }
+        .choice-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .choice-btn {
+            font-size: 16px;
+            font-weight: 600;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--surface);
+            color: var(--text-2);
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .choice-btn:not(:disabled):hover {
+            border-color: var(--secondary-500);
+            color: var(--secondary-700);
+            background-color: var(--surface-alt);
+        }
+        .choice-btn:disabled {
+            cursor: not-allowed;
+        }
+        .choice-btn.correct {
+            border-color: var(--success);
+            background-color: rgba(47, 158, 68, 0.1);
+            color: var(--success);
+            font-weight: 700;
+        }
+        .choice-btn.incorrect {
+            border-color: var(--error);
+            background-color: rgba(217, 45, 32, 0.1);
+            color: var(--error);
+            text-decoration: line-through;
+            opacity: 0.8;
+        }
+
+        /* == 3. "MY ROUTINE" BUILDER (NEW) == */
+        .builder-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        @media (min-width: 768px) {
+            .builder-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .builder-inventory {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .inventory-section {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+        }
+        .inventory-section h3 {
+            color: var(--secondary-700);
+            border-bottom: 1px solid var(--secondary-300);
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+        .inventory-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .inventory-btn {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--secondary-500);
+            background-color: var(--surface);
+            color: var(--secondary-700);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .inventory-btn:hover {
+            background-color: var(--secondary-500);
+            color: var(--text-inverse);
+        }
+        .inventory-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* == STORY OUTPUT (Shared) == */
+        .story-output-container {
+            padding: 24px;
+            background-color: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 400px; /* Ensure it has height */
+        }
+        .story-output-container h3 {
+            color: var(--primary-700);
+            border-bottom: 1px solid var(--primary-300);
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+        .story-output {
+            flex: 1;
+            min-height: 200px;
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--text-2);
+        }
+        .story-output p {
+            margin-bottom: 16px;
+        }
+        .story-output p:empty {
+            display: none;
+        }
+        .story-output p span { /* For filler words */
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* == FOOTER BUTTONS (Shared) == */
+        .game-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 24px;
+            border-top: 1px solid var(--border);
+            padding-top: 24px;
+        }
+        @media (min-width: 600px) {
+            .game-footer {
+                flex-direction: row;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+    
+        <!-- ============================================= -->
+        <!-- == 1. NAVIGATION (NEW)                      == -->
+        <!-- ============================================= -->
+        <nav class="app-nav">
+            <button id="nav-persona-game" class="nav-btn active">Build a Persona's Routine</button>
+            <button id="nav-my-routine" class="nav-btn">Build Your Own Routine</button>
+        </nav>
+
+        <!-- ============================================= -->
+        <!-- == 2. PERSONA GAME SCREEN                   == -->
+        <!-- ============================================= -->
+        <div id="persona-game-screen" class="screen">
+            
+            <!-- == 2a. JOB SELECTION (Sub-screen) == -->
+            <div id="selection-screen">
+                <h2>Choose a Persona</h2>
+                <p style="color: var(--text-2); margin-bottom: 24px;">First, choose a person to build a story for:</p>
+                <div class="job-grid">
+                    <button class="job-btn" data-job="Doctor">Doctor</button>
+                    <button class="job-btn" data-job="Firefighter">Firefighter</button>
+                    <button class="job-btn" data-job="Farmer">Farmer</button>
+                    <button class="job-btn" data-job="Teacher">Teacher</button>
+                    <button class="job-btn" data-job="Chef">Chef</button>
+                    <button class="job-btn" data-job="Pilot">Pilot</button>
+                    <button class="job-btn" data-job="Police Officer">Police Officer</button>
+                    <button class="job-btn" data-job="Artist">Artist</button>
+                    <button class="job-btn" data-job="Scientist">Scientist</button>
+                    <button class="job-btn" data-job="Bus Driver">Bus Driver</button>
+                </div>
+            </div>
+
+            <!-- == 2b. GAME SCREEN (Sub-screen) == -->
+            <div id="game-screen" class="hidden">
+                <header class="persona-header">
+                    <p id="persona-greeting">Hello, my name is ...</p>
+                </header>
+
+                <div class="game-content">
+                    <!-- Left Column: Question & Choices -->
+                    <div class="question-container">
+                        <h3 id="question-prompt">What do I do next?</h3>
+                        <div id="choice-container" class="choice-container">
+                            <!-- Choices will be populated here by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Story Output -->
+                    <div class="story-output-container">
+                        <h3>My Daily Routine:</h3>
+                        <div id="story-output" class="story-output">
+                            <!-- Correct sentences will be added here by JS -->
+                        </div>
+                    </div>
+                </div>
+                
+                <footer class="game-footer">
+                    <button id="back-to-selection-btn" class="btn btn-secondary">Back to Jobs</button>
+                    <!-- Fixed: No green, use --primary-700 -->
+                    <button id="download-story-btn" class="btn btn-primary" disabled>Download Story</button>
+                </footer>
+            </div>
+        </div>
+
+        <!-- ============================================= -->
+        <!-- == 3. "MY ROUTINE" BUILDER (NEW)           == -->
+        <!-- ============================================= -->
+        <div id="my-routine-screen" class="screen hidden">
+            <h2>Build Your Own Routine</h2>
+            <p style="color: var(--text-2); margin-bottom: 24px;">Click the buttons to build your own daily routine as a student-athlete.</p>
+            
+            <div class="builder-layout">
+                <!-- Left Column: Inventory -->
+                <div class="builder-inventory">
+                    
+                    <!-- Morning -->
+                    <div class="inventory-section">
+                        <h3>Morning (Choose 3-4)</h3>
+                        <div class="inventory-grid" id="builder-morning">
+                            <button class="inventory-btn" data-text="I wake up very early, around 5:30 AM.">Wake up at 5:30 AM</button>
+                            <button class="inventory-btn" data-text="I wake up at 7:00 AM.">Wake up at 7:00 AM</button>
+                            <button class="inventory-btn" data-text="I wake up late (on weekends!).">Wake up late</button>
+                            <button class="inventory-btn" data-text="I go to morning training.">Go to morning training</button>
+                            <button class="inventory-btn" data-text="I take a quick shower.">Take a shower</button>
+                            <button class="inventory-btn" data-text="I eat a big breakfast.">Eat a big breakfast</button>
+                            <button class="inventory-btn" data-text="I have some tea and toast.">Have tea and toast</button>
+                            <button class="inventory-btn" data-text="I brush my teeth.">Brush my teeth</button>
+                            <button class="inventory-btn" data-text="I pack my school bag.">Pack my school bag</button>
+                            <button class="inventory-btn" data-text="I listen to music.">Listen to music</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Midday -->
+                    <div class="inventory-section">
+                        <h3>Midday (Choose 3-4)</h3>
+                        <div class="inventory-grid" id="builder-midday">
+                            <button class="inventory-btn" data-text="I go to school by bus.">Go to school by bus</button>
+                            <button class="inventory-btn" data-text="I walk to school with my friends.">Walk to school</button>
+                            <button class="inventory-btn" data-text="I have 7 lessons.">Have 7 lessons</button>
+                            <button class="inventory-btn" data-text="I study for a test.">Study for a test</button>
+                            <button class="inventory-btn" data-text="I eat lunch in the school cafeteria.">Eat lunch at school</button>
+                            <button class="inventory-btn" data-text="I eat a sandwich from home.">Eat a sandwich</button>
+                            <button class="inventory-btn" data-text="I go to afternoon training.">Go to afternoon training</button>
+                            <button class="inventory-btn" data-text="I go to the gym.">Go to the gym</button>
+                            <button class="inventory-btn" data-text="I talk to my friends.">Talk to my friends</button>
+                            <button class="inventory-btn" data-text="I get home from school.">Get home from school</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Evening -->
+                    <div class="inventory-section">
+                        <h3>Evening (Choose 3-4)</h3>
+                        <div class="inventory-grid" id="builder-evening">
+                            <button class="inventory-btn" data-text="I eat dinner with my family.">Eat dinner with family</button>
+                            <button class="inventory-btn" data-text="I do my homework for 2 hours.">Do homework</button>
+                            <button class="inventory-btn" data-text="I study for my exams.">Study for exams</button>
+                            <button class="inventory-btn" data-text="I watch Netflix.">Watch Netflix</button>
+                            <button class="inventory-btn" data-text="I play video games.">Play video games</button>
+                            <button class="inventory-btn" data-text="I talk to my parents.">Talk to my parents</button>
+                            <button class="inventory-btn" data-text="I read a book.">Read a book</button>
+                            <button class="inventory-btn" data-text="I go on social media.">Go on social media</button>
+                            <button class="inventory-btn" data-text="I get my bag ready for tomorrow.">Get bag ready</button>
+                            <button class="inventory-btn" data-text="I go to bed at 10:00 PM.">Go to bed at 10 PM</button>
+                        </div>
+                    </div>
+
+                </div>
+                
+                <!-- Right Column: My Story -->
+                <div class="story-output-container">
+                    <h3>My Story:</h3>
+                    <div id="my-story-output" class="story-output">
+                        <!-- My routine will be built here -->
+                    </div>
+                </div>
+            </div>
+
+            <footer class="game-footer">
+                <button id="my-routine-reset" class="btn btn-secondary">Reset My Story</button>
+                <!-- Fixed: No green, use --primary-700 -->
+                <button id="my-routine-download" class="btn btn-primary" disabled>Download My Story</button>
+            </footer>
+        </div>
+
+    </div>
+
+    <script>
+        // ========================================================================
+        //  DATABASE: Personas & Daily Routine Stages
+        // ========================================================================
+        const GAME_DATA = {
+            "Doctor": {
+                persona: { name: "Dr. Lisa Chen", job: "Doctor" },
+                stages: [
+                    {
+                        prompt: "First, I wake up...",
+                        options: [
+                            { text: "I get up at 5:30 AM to get to the hospital early.", correct: true },
+                            { text: "I get up at 10:00 AM after a long rest.", correct: false },
+                            { text: "I get up at 7:00 AM to go to the farm.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For breakfast...",
+                        options: [
+                            { text: "I have a quick coffee and toast before my shift.", correct: true },
+                            { text: "I cook a big meal for all the firefighters.", correct: false },
+                            { text: "I eat breakfast in the cockpit of my plane.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "Then, I go to work...",
+                        options: [
+                            { text: "I drive to the hospital and put on my white coat.", correct: true },
+                            { text: "I drive my big red truck to the station.", correct: false },
+                            { text: "I walk to my art studio in the city.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the morning...",
+                        options: [
+                            { text: "I visit my patients to see how they are feeling.", correct: true },
+                            { text: "I teach math to my students.", correct: false },
+                            { text: "I feed my cows and chickens.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My first big task is...",
+                        options: [
+                            { text: "I check patient charts and make notes on my computer.", correct: true },
+                            { text: "I start painting on a big canvas.", correct: false },
+                            { text: "I check the engine of my bus.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For lunch...",
+                        options: [
+                            { text: "I eat a fast meal in the hospital cafeteria.", correct: true },
+                            { text: "I eat with my students in the school hall.", correct: false },
+                            { text: "I eat in my police car.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the afternoon...",
+                        options: [
+                            { text: "I work with nurses to help sick people.", correct: true },
+                            { text: "I fly my plane to a new city.", correct: false },
+                            { text: "I mix chemicals in my laboratory.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "When I finish work...",
+                        options: [
+                            { text: "I leave the hospital around 6 PM, but I am still 'on call'.", correct: true },
+                            { text: "I close my restaurant late at night.", correct: false },
+                            { text: "I park my tractor in the barn.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the evening...",
+                        options: [
+                            { text: "I read medical books to keep learning.", correct: true },
+                            { text: "I clean my firetruck and get it ready for tomorrow.", correct: false },
+                            { text: "I grade my students' homework.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "Finally, I go to bed...",
+                        options: [
+                            { text: "I go to bed around 11 PM, ready for another early start.", correct: true },
+                            { text: "I sleep at the station in case there is an emergency.", correct: false },
+                            { text: "I go to bed, but I am ready to wake up and drive my bus at 4 AM.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            "Firefighter": {
+                persona: { name: "Captain Sarah", job: "Firefighter" },
+                stages: [
+                    {
+                        prompt: "I wake up...",
+                        options: [
+                            { text: "I get up at 6:00 AM for my 24-hour shift.", correct: true },
+                            { text: "I get up at 9:00 AM to go to my studio.", correct: false },
+                            { text: "I get up at 5:00 AM to open the kitchen.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My first job at the station is...",
+                        options: [
+                            { text: "I check all the equipment on the big red truck.", correct: true },
+                            { text: "I check on my sick patients at the hospital.", correct: false },
+                            { text: "I prepare my classroom for the children.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the morning...",
+                        options: [
+                            { text: "We do training exercises to stay strong and fast.", correct: true },
+                            { text: "I drive my bus all over the city.", correct: false },
+                            { text: "I mix chemicals in my lab.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "If the alarm rings...",
+                        options: [
+                            { text: "We stop everything, put on our heavy gear, and drive fast!", correct: true },
+                            { text: "I tell my students to be quiet.", correct: false },
+                            { text: "I tell the pilot it is time to take off.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My job is...",
+                        options: [
+                            { text: "Very dangerous, but I am proud to help people.", correct: true },
+                            { text: "Very quiet. I work alone all day.", correct: false },
+                            { text: "Very artistic. I love to use colors.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For lunch...",
+                        options: [
+                            { text: "I cook and eat a big meal with my team at the station.", correct: true },
+                            { text: "I eat in the hospital cafeteria.", correct: false },
+                            { text: "I eat in my tractor on the farm.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the afternoon...",
+                        options: [
+                            { text: "We clean the station and wait for the next call.", correct: true },
+                            { text: "I fly my plane to a new country.", correct: false },
+                            { text: "I serve food to many customers.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the evening...",
+                        options: [
+                            { text: "We watch TV, but we are always ready to go.", correct: true },
+                            { text: "I am at home cooking dinner for my family.", correct: false },
+                            { text: "I am painting a big picture.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "When I go to bed...",
+                        options: [
+                            { text: "I sleep at the fire station in a special room.", correct: true },
+                            { text: "I go to bed at home at 10 PM sharp.", correct: false },
+                            { text: "I go to bed on the airplane.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My job is never boring because...",
+                        options: [
+                            { text: "Every day is different, and I help my community.", correct: true },
+                            { text: "I get to create beautiful things.", correct: false },
+                            { text: "I get to study tiny atoms.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            "Farmer": {
+                persona: { name: "Ben Carter", job: "Farmer" },
+                stages: [
+                    {
+                        prompt: "I wake up...",
+                        options: [
+                            { text: "I get up at 4:30 AM, before the sun rises.", correct: true },
+                            { text: "I get up at 8:00 AM to go to my lab.", correct: false },
+                            { text: "I get up in the afternoon to cook dinner.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For breakfast...",
+                        options: [
+                            { text: "I have fresh eggs from my chickens.", correct: true },
+                            { text: "I have a quick coffee at the police station.", correct: false },
+                            { text: "I have breakfast at the airport.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the morning...",
+                        options: [
+                            { text: "I go outside to feed my cows and pigs.", correct: true },
+                            { text: "I go to the hospital to see patients.", correct: false },
+                            { text: "I go to the school to teach children.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My first big task is...",
+                        options: [
+                            { text: "I drive my big green tractor to work in the fields.", correct: true },
+                            { text: "I fly my big white plane to another country.", correct: false },
+                            { text: "I drive my big yellow bus around the city.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "I work...",
+                        options: [
+                            { text: "Outside all day, in the sun, wind, and rain.", correct: true },
+                            { text: "Inside a clean, quiet laboratory.", correct: false },
+                            { text: "Inside a busy, loud restaurant kitchen.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For lunch...",
+                        options: [
+                            { text: "I eat a simple sandwich sitting on my tractor.", correct: true },
+                            { text: "I eat a fancy meal that I cooked for my customers.", correct: false },
+                            { text: "I eat in the school cafeteria with the teachers.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the afternoon...",
+                        options: [
+                            { text: "I check my vegetables and make sure they have water.", correct: true },
+                            { text: "I do experiments with chemicals.", correct: false },
+                            { text: "I help my patients in the hospital.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "When I finish work...",
+                        options: [
+                            { text: "I finish when the sun goes down, around 7 PM.", correct: true },
+                            { text: "I finish when the school bell rings at 3 PM.", correct: false },
+                            { text: "I finish when my shift at the station ends.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the evening...",
+                        options: [
+                            { text: "I am very tired, but I love working with nature.", correct: true },
+                            { text: "I am very tired from flying the plane.", correct: false },
+                            { text: "I am very tired from all the homework I have to grade.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "I go to bed...",
+                        options: [
+                            { text: "I go to bed very early, around 9 PM.", correct: true },
+                            { text: "I go to bed very late, after I finish painting.", correct: false },
+                            { text: "I go to bed, but I am ready to wake up and drive my bus at 4 AM.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            "Teacher": {
+                persona: { name: "Mr. David Kim", job: "Teacher" },
+                stages: [
+                    {
+                        prompt: "I wake up...",
+                        options: [
+                            { text: "I get up at 6:30 AM to get to school early.", correct: true },
+                            { text: "I get up at 5:00 AM to go to the hospital.", correct: false },
+                            { text: "I get up at 11:00 AM to go to my studio.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "Before school starts...",
+                        options: [
+                            { text: "I prepare my classroom and write on the whiteboard.", correct: true },
+                            { text: "I check my tractor and feed the animals.", correct: false },
+                            { text: "I check my ambulance and get it ready.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the morning...",
+                        options: [
+                            { text: "I teach my students subjects like English and Math.", correct: true },
+                            { text: "I drive my bus on the city routes.", correct: false },
+                            { text: "I put out a fire in a building.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My job is...",
+                        options: [
+                            { text: "To help children learn new things and be curious.", correct: true },
+                            { text: "To help sick people get better.", correct: false },
+                            { text: "To fly people to different countries.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My first big task is...",
+                        options: [
+                            { text: "I read a story to my class of 30 students.", correct: true },
+                            { text: "I do an experiment in my lab.", correct: false },
+                            { text: "I paint a picture of a flower.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For lunch...",
+                        options: [
+                            { text: "I eat in the busy school cafeteria with my students.", correct: true },
+                            { text: "I eat at the fire station with my team.", correct: false },
+                            { text: "I eat in the cockpit of my plane.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the afternoon...",
+                        options: [
+                            { text: "We do art projects or play sports outside.", correct: true },
+                            { text: "I arrest people who break the law.", correct: false },
+                            { text: "I cook for 100 people in my restaurant.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "When I finish work...",
+                        options: [
+                            { text: "The students go home at 3 PM, but I stay to grade papers.", correct: true },
+                            { text: "My shift ends and I give my police car to the next officer.", correct: false },
+                            { text: "I finish when the sun goes down.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the evening...",
+                        options: [
+                            { text: "I prepare my lessons for the next day.", correct: true },
+                            { text: "I work in my art studio.", correct: false },
+                            { text: "I fly my plane through the night.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "I go to bed...",
+                        options: [
+                            { text: "I go to bed around 10:30 PM, ready for another day with my class.", correct: true },
+                            { text: "I go to bed very early, at 9 PM, because I get up at 4 AM.", correct: false },
+                            { text: "I go to bed, but I might be called to the hospital.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            "Chef": {
+                persona: { name: "Sofia Rossi", job: "Chef" },
+                stages: [
+                    {
+                        prompt: "I wake up...",
+                        options: [
+                            { text: "I get up at 10:00 AM because I work late at night.", correct: true },
+                            { text: "I get up at 4:30 AM to milk the cows.", correct: false },
+                            { text: "I get up at 6:00 AM to get to the fire station.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My first task is...",
+                        options: [
+                            { text: "I go to the market to buy fresh vegetables and fish.", correct: true },
+                            { text: "I go to the school to teach children.", correct: false },
+                            { text: "I go to the airport to check my plane.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "Then, I go to work...",
+                        options: [
+                            { text: "I go to my restaurant and start preparing food.", correct: true },
+                            { text: "I go to my laboratory to start an experiment.", correct: false },
+                            { text: "I go to my police car to start my patrol.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the afternoon...",
+                        options: [
+                            { text: "I chop vegetables and make sauces for hours.", correct: true },
+                            { text: "I teach history to my students.", correct: false },
+                            { text: "I fly my plane to a new city.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My job is...",
+                        options: [
+                            { text: "Very hot, fast, and busy in the kitchen.", correct: true },
+                            { text: "Very quiet and lonely on the farm.", correct: false },
+                            { text: "Very clean and quiet in the hospital.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For dinner...",
+                        options: [
+                            { text: "I don't eat! I am too busy cooking for my customers.", correct: true },
+                            { text: "I eat dinner with my family at 6 PM.", correct: false },
+                            { text: "I eat dinner in my tractor.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the evening...",
+                        options: [
+                            { text: "My restaurant is very busy with many people.", correct: true },
+                            { text: "My classroom is empty and quiet.", correct: false },
+                            { text: "My farm is dark and quiet.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "When I finish work...",
+                        options: [
+                            { text: "I clean the kitchen and leave around 11:00 PM.", correct: true },
+                            { text: "I finish work at 3:00 PM when the school bell rings.", correct: false },
+                            { text: "I finish work at 5:00 PM when the lab closes.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "After work...",
+                        options: [
+                            { text: "I am very tired and my feet hurt, but I love making people happy with food.", correct: true },
+                            { text: "I am very clean, my work is not dirty.", correct: false },
+                            { text: "I am very dirty from working on the farm.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "I go to bed...",
+                        options: [
+                            { text: "I go to bed very late, around 1:00 AM.", correct: true },
+                            { text: "I go to bed at 9:00 PM.", correct: false },
+                            { text: "I sleep at the fire station.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            "Pilot": {
+                persona: { name: "Captain Marcus", job: "Pilot" },
+                stages: [
+                    {
+                        prompt: "I wake up...",
+                        options: [
+                            { text: "My wake up time is always different. Today, it's 4:00 AM.", correct: true },
+                            { text: "I wake up at 7:00 AM every day for school.", correct: false },
+                            { text: "I wake up at 10:00 AM to go to my art studio.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "Before I work...",
+                        options: [
+                            { text: "I put on my uniform and go to the airport.", correct: true },
+                            { text: "I put on my old clothes and go to the farm.", correct: false },
+                            { text: "I put on my white coat and go to the hospital.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My first task is...",
+                        options: [
+                            { text: "I check the weather and the plan for my flight.", correct: true },
+                            { text: "I check my patients' charts.", correct: false },
+                            { text: "I check my big red firetruck.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the morning...",
+                        options: [
+                            { text: "I say 'hello' to the passengers and prepare for takeoff.", correct: true },
+                            { text: "I say 'hello' to my students.", correct: false },
+                            { text: "I say 'hello' to my police partner.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My job is...",
+                        options: [
+                            { text: "To fly a very big, metal vehicle in the sky.", correct: true },
+                            { text: "To drive a very big, yellow vehicle on the ground.", correct: false },
+                            { text: "To drive a very big, green vehicle in the fields.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For lunch...",
+                        options: [
+                            { text: "I eat a small meal in the cockpit, high above the clouds.", correct: true },
+                            { text: "I eat in the hospital cafeteria.", correct: false },
+                            { text: "I eat at my desk in the police station.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the afternoon...",
+                        options: [
+                            { text: "I land the plane in a new city or country.", correct: true },
+                            { text: "I teach my class how to paint.", correct: false },
+                            { text: "I cook dinner for 100 people.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "When I finish work...",
+                        options: [
+                            { text: "I go to a hotel in a new city.", correct: true },
+                            { text: "I go home to my farm.", correct: false },
+                            { text: "I go home from the hospital.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the evening...",
+                        options: [
+                            { text: "I am far away from home, so I call my family.", correct: true },
+                            { text: "I grade my students' homework.", correct: false },
+                            { text: "I am painting in my studio.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "I go to bed...",
+                        options: [
+                            { text: "I go to bed, but my clock is in a different time zone!", correct: true },
+                            { text: "I go to bed at the fire station.", correct: false },
+                            { text: "I go to bed, but I am ready to wake up and drive my bus.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            "Police Officer": {
+                persona: { name: "Officer Maria", job: "Police Officer" },
+                stages: [
+                    {
+                        prompt: "I wake up...",
+                        options: [
+                            { text: "It depends on my shift. Today, I work at night, so I wake up at 3 PM.", correct: true },
+                            { text: "I wake up at 4:30 AM to go to the farm.", correct: false },
+                            { text: "I wake up at 8:00 AM to go to my lab.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "Before my shift...",
+                        options: [
+                            { text: "I put on my blue uniform and my heavy belt.", correct: true },
+                            { text: "I put on my white coat and my stethoscope.", correct: false },
+                            { text: "I put on my tall white hat.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My first task is...",
+                        options: [
+                            { text: "I get my radio and my car keys at the police station.", correct: true },
+                            { text: "I get my paint and brushes at my studio.", correct: false },
+                            { text: "I get my books and pens for my classroom.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My job is...",
+                        options: [
+                            { text: "To drive or walk around the city and keep people safe.", correct: true },
+                            { text: "To stay in one building and help sick people.", correct: false },
+                            { text: "To stay in one kitchen and cook food.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My partner is...",
+                        options: [
+                            { text: "Another officer, and sometimes a police dog!", correct: true },
+                            { text: "A class of 30 children.", correct: false },
+                            { text: "My team of scientists.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For my 'lunch'...",
+                        options: [
+                            { text: "I eat a quick sandwich in my car at 10:00 PM.", correct: true },
+                            { text: "I eat a big meal with the other firefighters.", correct: false },
+                            { text: "I eat at 12:00 PM in the school cafeteria.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "All night...",
+                        options: [
+                            { text: "I look for people who need help or are breaking the law.", correct: true },
+                            { text: "I am painting a picture.", correct: false },
+                            { text: "I am flying my plane.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My job can be...",
+                        options: [
+                            { text: "Dangerous, but I am trained to handle it.", correct: true },
+                            { text: "Very relaxing and quiet.", correct: false },
+                            { text: "Very delicious!", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "When I finish work...",
+                        options: [
+                            { text: "My shift ends at 4:00 AM, and I drive home when the sun is coming up.", correct: true },
+                            { text: "I finish at 5:00 PM when the lab closes.", correct: false },
+                            { text: "I finish at 7:00 PM when the sun goes down.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "I go to bed...",
+                        options: [
+                            { text: "I go to bed at 5:00 AM, when other people are waking up!", correct: true },
+                            { text: "I go to bed at 9:00 PM, because I get up so early.", correct: false },
+                            { text: "I go to bed at 11:00 PM, after I grade homework.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            "Artist": {
+                persona: { name: "Leo", job: "Artist" },
+                stages: [
+                    {
+                        prompt: "I wake up...",
+                        options: [
+                            { text: "I wake up late, around 10:00 AM, when I feel creative.", correct: true },
+                            { text: "I wake up at 5:00 AM to get to the hospital.", correct: false },
+                            { text: "I wake up at 4:00 AM to drive my bus.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For breakfast...",
+                        options: [
+                            { text: "I drink a very large cup of coffee.", correct: true },
+                            { text: "I eat with my team at the fire station.", correct: false },
+                            { text: "I eat in the cockpit of my plane.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "Then, I go to work...",
+                        options: [
+                            { text: "I walk to my studio, which is a big, messy room.", correct: true },
+                            { text: "I drive my police car around the city.", correct: false },
+                            { text: "I drive my tractor into the fields.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the morning...",
+                        options: [
+                            { text: "I put on my old clothes and start to paint on a big canvas.", correct: true },
+                            { text: "I put on my white coat and look at tiny cells.", correct: false },
+                            { text: "I put on my blue uniform and drive my bus.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My job is...",
+                        options: [
+                            { text: "Very quiet. I work alone and listen to music.", correct: true },
+                            { text: "Very loud! I work with 30 children.", correct: false },
+                            { text: "Very loud! I work with a big red truck.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For lunch...",
+                        options: [
+                            { text: "I forget to eat lunch because I am so busy painting.", correct: true },
+                            { text: "I eat lunch in the school cafeteria.", correct: false },
+                            { text: "I eat lunch in the hospital cafeteria.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the afternoon...",
+                        options: [
+                            { text: "I get very dirty with red, yellow, and blue paint.", correct: true },
+                            { text: "I stay very clean in my white lab coat.", correct: false },
+                            { text: "I stay very clean in my pilot uniform.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "When I finish work...",
+                        options: [
+                            { text: "I never finish! I stop when I am tired, maybe at 8:00 PM.", correct: true },
+                            { text: "I finish at 3:00 PM when the school bell rings.", correct: false },
+                            { text: "I finish when my bus is back at the station.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the evening...",
+                        options: [
+                            { text: "I look at my painting and think about what to do next.", correct: true },
+                            { text: "I grade homework for my class.", correct: false },
+                            { text: "I check on my patients one last time.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "I go to bed...",
+                        options: [
+                            { text: "I go to bed very late, around 2:00 AM, after I have an idea.", correct: true },
+                            { text: "I go to bed very early, at 9:00 PM.", correct: false },
+                            { text: "I sleep at the fire station.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            "Scientist": {
+                persona: { name: "Dr. Anita", job: "Scientist" },
+                stages: [
+                    {
+                        prompt: "I wake up...",
+                        options: [
+                            { text: "I get up at 7:30 AM and drink coffee.", correct: true },
+                            { text: "I get up at 4:30 AM to go to the farm.", correct: false },
+                            { text: "I get up at 10:00 AM to go to my art studio.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "Then, I go to work...",
+                        options: [
+                            { text: "I drive to the university and go to my laboratory.", correct: true },
+                            { text: "I drive to the airport to get on my plane.", correct: false },
+                            { text: "I drive to the restaurant to start cooking.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My first task is...",
+                        options: [
+                            { text: "I put on my white lab coat and safety glasses.", correct: true },
+                            { text: "I put on my heavy firefighter helmet.", correct: false },
+                            { text: "I put on my nice clothes for the classroom.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the morning...",
+                        options: [
+                            { text: "I read articles and I use a microscope to look at tiny cells.", correct: true },
+                            { text: "I drive my bus all over the city.", correct: false },
+                            { text: "I talk to 30 children.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My job is...",
+                        options: [
+                            { text: "To do experiments and discover new things.", correct: true },
+                            { text: "To help people who are sick in the hospital.", correct: false },
+                            { text: "To grow food for people to eat.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For lunch...",
+                        options: [
+                            { text: "I eat a sandwich in my office and read a book.", correct: true },
+                            { text: "I eat with my team at the fire station.", correct: false },
+                            { text: "I eat in my tractor.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the afternoon...",
+                        options: [
+                            { text: "I mix chemicals and write notes on my computer.", correct: true },
+                            { text: "I drive my police car around the city.", correct: false },
+                            { text: "I cook many, many meals in a hot kitchen.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "When I finish work...",
+                        options: [
+                            { text: "I clean my lab and leave at 6:00 PM.", correct: true },
+                            { text: "I land my plane in a new country.", correct: false },
+                            { text: "I finish when the sun goes down.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the evening...",
+                        options: [
+                            { text: "I think about my experiments and what to try tomorrow.", correct: true },
+                            { text: "I am painting a picture.", correct: false },
+                            { text: "I am sleeping at the fire station.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "I go to bed...",
+                        options: [
+                            { text: "I go to bed around 11:00 PM, with a notebook next to me for new ideas.", correct: true },
+                            { text: "I go to bed at 9:00 PM to get up at 4:30 AM.", correct: false },
+                            { text: "I go to bed very late, around 2:00 AM.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            "Bus Driver": {
+                persona: { name: "Mr. James", job: "Bus Driver" },
+                stages: [
+                    {
+                        prompt: "I wake up...",
+                        options: [
+                            { text: "I get up at 4:00 AM, when it is dark and quiet.", correct: true },
+                            { text: "I get up at 9:00 AM to go to my lab.", correct: false },
+                            { text: "I get up at 10:00 AM to go to my restaurant.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "Then, I go to work...",
+                        options: [
+                            { text: "I go to the bus station and put on my uniform.", correct: true },
+                            { text: "I go to the farm and put on my boots.", correct: false },
+                            { text: "I go to the hospital and put on my white coat.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My first task is...",
+                        options: [
+                            { text: "I check my big, yellow bus. I check the tires and the engine.", correct: true },
+                            { text: "I check my big, red truck.", correct: false },
+                            { text: "I check my big, green tractor.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the morning...",
+                        options: [
+                            { text: "I drive my bus on the same route all over the city.", correct: true },
+                            { text: "I fly my plane to a new city.", correct: false },
+                            { text: "I teach my students in my classroom.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "My job is...",
+                        options: [
+                            { text: "To help people get to work and school safely.", correct: true },
+                            { text: "To help sick people get better.", correct: false },
+                            { text: "To put out fires.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "All day...",
+                        options: [
+                            { text: "I say 'hello' and 'goodbye' to hundreds of people.", correct: true },
+                            { text: "I work all alone in my studio.", correct: false },
+                            { text: "I work all alone on my farm.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "For lunch...",
+                        options: [
+                            { text: "I have a 30-minute break at the station to eat a sandwich.", correct: true },
+                            { text: "I eat in the school cafeteria with the children.", correct: false },
+                            { text: "I eat in my tractor.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the afternoon...",
+                        options: [
+                            { text: "I drive my bus again, and it is very busy after school.", correct: true },
+                            { text: "I do an experiment in my lab.", correct: false },
+                            { text: "I am painting a big picture.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "When I finish work...",
+                        options: [
+                            { text: "I park my bus at the station and finish at 2:00 PM.", correct: true },
+                            { text: "I finish work at 11:00 PM.", correct: false },
+                            { text: "I finish when the sun goes down.", correct: false }
+                        ]
+                    },
+                    {
+                        prompt: "In the evening...",
+                        options: [
+                            { text: "I go to bed very early, at 8:00 PM, so I can wake up at 4:00 AM!", correct: true },
+                            { text: "I go to bed very late, around 2:00 AM.", correct: false },
+                            { text: "I go to bed at the airport hotel.", correct: false }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // ========================================================================
+        //  GLOBAL APP LOGIC
+        // ========================================================================
+
+        // --- DOM Elements ---
+        const navPersonaGame = document.getElementById('nav-persona-game');
+        const navMyRoutine = document.getElementById('nav-my-routine');
+        const personaGameScreen = document.getElementById('persona-game-screen');
+        const myRoutineScreen = document.getElementById('my-routine-screen');
+
+        // --- Navigation ---
+        navPersonaGame.addEventListener('click', () => {
+            personaGameScreen.classList.remove('hidden');
+            myRoutineScreen.classList.add('hidden');
+            navPersonaGame.classList.add('active');
+            navMyRoutine.classList.remove('active');
+        });
+
+        navMyRoutine.addEventListener('click', () => {
+            personaGameScreen.classList.add('hidden');
+            myRoutineScreen.classList.remove('hidden');
+            navPersonaGame.classList.remove('active');
+            navMyRoutine.classList.add('active');
+        });
+
+        // ========================================================================
+        //  PERSONA GAME LOGIC
+        // ========================================================================
+
+        // --- Persona Game DOM Elements ---
+        const selectionScreen = document.getElementById('selection-screen');
+        const gameScreen = document.getElementById('game-screen');
+        
+        const personaGreeting = document.getElementById('persona-greeting');
+        const questionPrompt = document.getElementById('question-prompt');
+        const choiceContainer = document.getElementById('choice-container');
+        
+        const storyOutput = document.getElementById('story-output');
+        const downloadStoryBtn = document.getElementById('download-story-btn');
+        const backToSelectionBtn = document.getElementById('back-to-selection-btn');
+
+        // --- Persona Game State ---
+        let currentJob = null;
+        let currentStage = 0;
+        let builtStory = [];
+
+        // --- Persona Game Functions ---
+        function initSelectionScreen() {
+            document.querySelectorAll('.job-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentJob = btn.dataset.job;
+                    startGame();
+                });
+            });
+        }
+
+        function startGame() {
+            currentStage = 0;
+            builtStory = [];
+            
+            const persona = GAME_DATA[currentJob].persona;
+            personaGreeting.innerHTML = `Hello, my name is <span>${persona.name}</span>, and I'm a <span>${persona.job}</span>.`;
+            
+            selectionScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            renderStage();
+            updateStoryOutput();
+        }
+
+        function renderStage() {
+            const jobData = GAME_DATA[currentJob];
+            
+            if (currentStage >= jobData.stages.length) {
+                endGame();
+                return;
+            }
+
+            const stage = jobData.stages[currentStage];
+            questionPrompt.textContent = stage.prompt;
+            choiceContainer.innerHTML = '';
+
+            const shuffledOptions = [...stage.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = option.text;
+                button.addEventListener('click', () => handleChoice(button, option));
+                choiceContainer.appendChild(button);
+            });
+        }
+
+        function handleChoice(button, option) {
+            choiceContainer.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.disabled = true;
+            });
+
+            if (option.correct) {
+                button.classList.add('correct');
+                builtStory.push(option.text);
+                currentStage++;
+                
+                setTimeout(() => {
+                    renderStage();
+                    updateStoryOutput();
+                }, 1000);
+            } else {
+                button.classList.add('incorrect');
+                setTimeout(() => {
+                    choiceContainer.querySelectorAll('.choice-btn').forEach(btn => {
+                        btn.disabled = false;
+                        btn.classList.remove('incorrect');
+                    });
+                }, 1200);
+            }
+        }
+
+        function updateStoryOutput() {
+            storyOutput.innerHTML = builtStory.map((sentence, index) => {
+                return `<p>${sentence}</p>`;
+            }).join('');
+            
+            downloadStoryBtn.disabled = builtStory.length === 0;
+        }
+
+        function endGame() {
+            questionPrompt.textContent = "You've completed my story! Well done.";
+            choiceContainer.innerHTML = `<p>You can now download the story you built or go back and choose a new job.</p>`;
+        }
+
+        function showSelectionScreen() {
+            gameScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+        }
+
+        function downloadPersonaStory() {
+            const persona = GAME_DATA[currentJob].persona;
+            const title = `My Day as a ${persona.job} (by ${persona.name})\n`;
+            const divider = '========================================\n\n';
+            
+            const storyText = builtStory.join('\n');
+            
+            const fullText = title + divider + storyText;
+
+            downloadTextFile(fullText, `${persona.job}_Routine.txt`);
+        }
+
+        // --- Persona Game Event Listeners ---
+        initSelectionScreen();
+        backToSelectionBtn.addEventListener('click', showSelectionScreen);
+        downloadStoryBtn.addEventListener('click', downloadPersonaStory);
+
+        // ========================================================================
+        //  "MY ROUTINE" BUILDER LOGIC (NEW)
+        // ========================================================================
+
+        // --- My Routine DOM Elements ---
+        const builderMorning = document.getElementById('builder-morning');
+        const builderMidday = document.getElementById('builder-midday');
+        const builderEvening = document.getElementById('builder-evening');
+        const myStoryOutput = document.getElementById('my-story-output');
+        const myRoutineReset = document.getElementById('my-routine-reset');
+        const myRoutineDownload = document.getElementById('my-routine-download');
+
+        // --- My Routine State ---
+        let myStory = [];
+        const storyFillers = [
+            "First,", "Then,", "Next,", "After that,", "Later,", 
+            "In the afternoon,", "In the evening,", "Finally,"
+        ];
+
+        // --- My Routine Functions ---
+        function initMyRoutineBuilder() {
+            // Add listeners to all inventory buttons
+            document.querySelectorAll('.inventory-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    addMyStoryEntry(btn.dataset.text);
+                });
+            });
+
+            myRoutineReset.addEventListener('click', resetMyStory);
+            myRoutineDownload.addEventListener('click', downloadMyStory);
+        }
+
+        function addMyStoryEntry(text) {
+            myStory.push(text);
+            renderMyStory();
+        }
+
+        function renderMyStory() {
+            if (myStory.length === 0) {
+                myStoryOutput.innerHTML = "";
+                myRoutineDownload.disabled = true;
+                return;
+            }
+
+            myStoryOutput.innerHTML = myStory.map((sentence, index) => {
+                // Get a filler word, cycling through the list
+                const filler = storyFillers[index % storyFillers.length];
+                return `<p><span>${filler}</span> ${sentence}</p>`;
+            }).join('');
+            
+            myRoutineDownload.disabled = false;
+        }
+
+        function resetMyStory() {
+            myStory = [];
+            renderMyStory();
+        }
+
+        function downloadMyStory() {
+            const title = "My Daily Routine\n";
+            const divider = '========================================\n\n';
+            
+            const storyText = myStory.map((sentence, index) => {
+                const filler = storyFillers[index % storyFillers.length];
+                return `${filler} ${sentence}`;
+            }).join('\n\n'); // Double space for paragraphs
+            
+            const fullText = title + divider + storyText;
+
+            downloadTextFile(fullText, "My_Daily_Routine.txt");
+        }
+        
+        // --- Shared Download Function ---
+        function downloadTextFile(text, filename) {
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // --- Initialize the "My Routine" builder ---
+        initMyRoutineBuilder();
+
+    </script>
+</body>
+</html>
